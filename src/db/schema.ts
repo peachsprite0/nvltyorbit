@@ -20,7 +20,7 @@ export type NewWorkspaceLink = typeof workspaceLinks.$inferInsert;
 
 export const sessionAnnouncementSettings = sqliteTable("session_announcement_settings", {
   guildId: text("guild_id").primaryKey(),
-  channelId: text("channel_id").notNull(),
+  channelId: text("channel_id"),
   roleId: text("role_id"),
   enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
   reminderMinutes: integer("reminder_minutes").notNull().default(15),
@@ -34,6 +34,29 @@ export const sessionAnnouncementSettings = sqliteTable("session_announcement_set
 
 export type SessionAnnouncementSettings = typeof sessionAnnouncementSettings.$inferSelect;
 export type NewSessionAnnouncementSettings = typeof sessionAnnouncementSettings.$inferInsert;
+
+/**
+ * Optional per-category channel overrides for session announcements. Categories
+ * without a row fall back to session_announcement_settings.channel_id.
+ */
+export const sessionAnnouncementChannels = sqliteTable(
+  "session_announcement_channels",
+  {
+    guildId: text("guild_id").notNull(),
+    category: text("category").notNull(),
+    channelId: text("channel_id").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [primaryKey({ columns: [table.guildId, table.category] })],
+);
+
+export type SessionAnnouncementChannel = typeof sessionAnnouncementChannels.$inferSelect;
+export type NewSessionAnnouncementChannel = typeof sessionAnnouncementChannels.$inferInsert;
 
 /**
  * One row per announced session, used to update the existing Discord message

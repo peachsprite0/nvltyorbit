@@ -113,16 +113,30 @@ link fall back to the `ORBIT_*` environment defaults when they are set.
 - `/notices [status]` — defaults to `active`; also accepts `pending`, `approved`, `revoked`, `all`.
 - `/resignations [status]` — defaults to `pending`; also accepts `approved`, `rejected`, `all`.
 - `/wall [limit] [post]` — shows up to 25 posts (default 10), or posts the `post` text when given.
-- `/announcements set channel [role] [reminder]`, `/announcements status`, `/announcements disable`
-  — see the section below.
+- `/announcements set channel category [role] [reminder]`, `/announcements clear category`,
+  `/announcements status`, `/announcements disable` — see the section below.
 
 ## Automatic session announcements
 
 The bot can post upcoming sessions from the linked Orbit workspace automatically.
 
 1. Link the server with `/link` if you haven't already.
-2. Run `/announcements set channel:#announcements` (optionally add `role:@Sessions`
-   and `reminder:15`).
+2. Point each session category at a channel (both `channel` and `category` are required):
+
+```bash
+/announcements set channel:#shifts category:shift
+/announcements set channel:#training category:training
+/announcements set channel:#events category:event
+/announcements set channel:#other category:other
+```
+
+Available categories are `shift`, `training`, `event`, and `other`; sessions with a missing or
+unknown category are treated as `other`. There is no default channel — categories without a
+configured channel are skipped (unless the optional `SESSION_ANNOUNCEMENTS_CHANNEL_ID` fallback is
+set). The `role` and `reminder` options are server-wide and can be set on any of these calls.
+
+Use `/announcements clear category:training` to stop announcing that category. Overrides can be
+changed at any time; existing announcements move to the new channel on the next check.
 
 After that, the bot checks the workspace every 3 minutes:
 
@@ -132,13 +146,15 @@ After that, the bot checks the workspace every 3 minutes:
   (15 minutes before start by default, configurable from 1 to 120 minutes).
 - Announcements are removed when Orbit no longer lists the session.
 
-Use `/announcements status` to review the setup and `/announcements disable` to turn it off.
-The bot needs **View Channel**, **Send Messages**, and **Embed Links** in the target channel; if
-you use a ping role it also needs **Mention @everyone, @here, and All Roles**.
-For single-server deployments you can also configure the channel through
-`SESSION_ANNOUNCEMENTS_CHANNEL_ID`, `SESSION_ANNOUNCEMENTS_ROLE_ID`, and
-`SESSION_ANNOUNCEMENTS_INTERVAL_MINUTES` in `.env`; the Discord command overrides those values.
-When `GUILD_ID` is set, the environment fallback only applies to that server.
+Use `/announcements status` to review the category channels, role, and reminder.
+`/announcements disable` turns all automatic announcements off (category channels are kept).
+The bot needs **View Channel**, **Send Messages**, and **Embed Links** in every configured channel;
+if you use a ping role it also needs **Mention @everyone, @here, and All Roles**.
+For single-server deployments, `SESSION_ANNOUNCEMENTS_CHANNEL_ID` can optionally act as a fallback
+channel for categories without their own mapping. `SESSION_ANNOUNCEMENTS_ROLE_ID` and
+`SESSION_ANNOUNCEMENTS_INTERVAL_MINUTES` configure the ping role and poll interval. The Discord
+command overrides those values. When `GUILD_ID` is set, the environment fallback only applies to
+that server.
 
 ## Custom emojis
 

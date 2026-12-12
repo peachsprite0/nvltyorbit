@@ -38,12 +38,21 @@ export function runMigrations(): void {
 
       CREATE TABLE IF NOT EXISTS session_announcement_settings (
         guild_id TEXT PRIMARY KEY NOT NULL,
-        channel_id TEXT NOT NULL,
+        channel_id TEXT,
         role_id TEXT,
         enabled INTEGER NOT NULL DEFAULT 1,
         reminder_minutes INTEGER NOT NULL DEFAULT 15,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS session_announcement_channels (
+        guild_id TEXT NOT NULL,
+        category TEXT NOT NULL,
+        channel_id TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (guild_id, category)
       );
 
       CREATE TABLE IF NOT EXISTS session_announcements (

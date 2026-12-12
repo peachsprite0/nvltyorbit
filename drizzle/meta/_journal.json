@@ -15,6 +15,20 @@
       "when": 1796429384455,
       "tag": "0001_yummy_arachne",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796764451310,
+      "tag": "0002_nifty_mister_sinister",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796765036979,
+      "tag": "0003_chilly_marten_broadcloak",
+      "breakpoints": true
     }
   ]
 }
